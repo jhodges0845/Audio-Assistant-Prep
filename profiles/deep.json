@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "name": "Deep voice experiment",
+  "pitch_semitones": -3,
+  "highpass_hz": 70,
+  "compression": true,
+  "peak_dbfs": -3
+}

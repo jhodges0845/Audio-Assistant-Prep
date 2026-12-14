@@ -1,0 +1,10 @@
+{
+  "name": "Storyteller experiment",
+  "engine": "world",
+  "version": 1,
+  "pitch_semitones": -2,
+  "formant_scale": 0.92,
+  "intonation_scale": 1.15,
+  "breathiness": -0.025,
+  "spectral_tilt_db_octave": -0.45
+}

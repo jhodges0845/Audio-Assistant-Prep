@@ -1,0 +1,75 @@
+name: Voice replay verification
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: voice-replay-manual
+  cancel-in-progress: false
+
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install documented Python dependencies
+        run: |
+          python -m pip install numpy==2.3.5 scipy==1.17.0 scikit-learn==1.8.0 pyarrow==26.0.1 praat-parselmouth==0.4.7
+          python -m pip freeze
+      - name: Build reference FFmpeg with Rubber Band
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config librubberband-dev nasm
+          pkg-config --modversion rubberband
+          curl --fail --location --retry 2 https://ffmpeg.org/releases/ffmpeg-7.1.6.tar.xz -o "$RUNNER_TEMP/ffmpeg.tar.xz"
+          tar -xJf "$RUNNER_TEMP/ffmpeg.tar.xz" -C "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP/ffmpeg-7.1.6"
+          ./configure --prefix="$RUNNER_TEMP/ffmpeg-install" --enable-gpl --enable-librubberband --disable-autodetect --disable-doc --disable-ffplay --disable-ffprobe --disable-network
+          make -j"$(nproc)" > "$RUNNER_TEMP/ffmpeg-build.log" 2>&1 || { tail -n 100 "$RUNNER_TEMP/ffmpeg-build.log"; exit 1; }
+          make install > /dev/null
+          echo "$RUNNER_TEMP/ffmpeg-install/bin" >> "$GITHUB_PATH"
+      - name: Check renderer and input hashes
+        working-directory: experiments/voice-replay/r17
+        run: |
+          ffmpeg -version
+          ffmpeg -version | head -n 1 | grep -E '^ffmpeg version 7\.1\.6([[:space:]]|$)'
+          ffmpeg -hide_banner -filters | grep rubberband
+          for sp in rms slt; do
+            curl --fail --location --retry 2 "https://huggingface.co/datasets/NathanRoll/cmu-arctic/resolve/main/data/$sp-00000-of-00001.parquet" -o "$sp.parquet"
+          done
+          sha256sum -c inputs.sha256
+          cc -O3 -shared -fPIC dtw.c -o dtw.so
+      - name: Regenerate Rounds 17 and 18
+        working-directory: experiments/voice-replay/r17
+        run: |
+          python run.py
+          python ../r18/listen.py
+      - name: Verify both output WAV hashes
+        working-directory: experiments/voice-replay/r17
+        run: |
+          {
+            echo '### Expected SHA-256'
+            echo '~~~'
+            cat outputs.sha256
+            echo '~~~'
+            echo '### Actual SHA-256'
+            echo '~~~'
+            sha256sum Held-out-audition.wav ../r18/Texture-comparison.wav
+            echo '~~~'
+          } >> "$GITHUB_STEP_SUMMARY"
+          sha256sum -c outputs.sha256

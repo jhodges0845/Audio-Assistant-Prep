@@ -1,0 +1,11 @@
+{
+  "name": "Stabilized feminine clear",
+  "engine": "world",
+  "version": 1,
+  "stabilized": true,
+  "target_pitch_hz": 210,
+  "formant_scale": 1.3,
+  "intonation_scale": 0.9,
+  "breathiness": 0.04,
+  "spectral_tilt_db_octave": 0.55
+}

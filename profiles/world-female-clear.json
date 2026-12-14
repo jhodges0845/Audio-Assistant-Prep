@@ -1,0 +1,10 @@
+{
+  "name": "Feminine clear experiment",
+  "engine": "world",
+  "version": 1,
+  "target_pitch_hz": 195,
+  "formant_scale": 1.24,
+  "intonation_scale": 1.15,
+  "breathiness": 0.015,
+  "spectral_tilt_db_octave": 0.2
+}

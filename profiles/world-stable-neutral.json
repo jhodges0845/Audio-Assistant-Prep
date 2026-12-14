@@ -1,0 +1,6 @@
+{
+  "name": "Stabilized neutral",
+  "engine": "world",
+  "version": 1,
+  "stabilized": true
+}

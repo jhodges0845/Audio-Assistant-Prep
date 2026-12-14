@@ -1,0 +1,10 @@
+{
+  "name": "Feminine warm experiment",
+  "engine": "world",
+  "version": 1,
+  "target_pitch_hz": 170,
+  "formant_scale": 1.18,
+  "intonation_scale": 1.08,
+  "breathiness": 0.04,
+  "spectral_tilt_db_octave": -0.35
+}

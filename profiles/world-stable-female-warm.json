@@ -1,0 +1,11 @@
+{
+  "name": "Stabilized feminine warm",
+  "engine": "world",
+  "version": 1,
+  "stabilized": true,
+  "target_pitch_hz": 185,
+  "formant_scale": 1.24,
+  "intonation_scale": 0.85,
+  "breathiness": 0.025,
+  "spectral_tilt_db_octave": 0.4
+}
