@@ -1,10 +1,14 @@
 name: Audio core tests
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
 permissions:
   contents: read
 concurrency:
-  group: audio-core-manual
+  group: audio-core-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   tests:
