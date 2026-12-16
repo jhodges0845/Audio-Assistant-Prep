@@ -33,3 +33,5 @@ diff -u "$study/feedback.csv" feedback.csv
 ```
 
 The checker also runs in this directory with the committed CSVs. It reports spectral error, relative power below 65 Hz, periodicity at 400–1500 and 1500–3500 Hz, and wins relative to the filtered control. See buzz.md for definitions.
+
+The listener heard little difference between takes 2 and 3 and reported muffling in both directions. See the [speech clarity comparison](presence.md).
