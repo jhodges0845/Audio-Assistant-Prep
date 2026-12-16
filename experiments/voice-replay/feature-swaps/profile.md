@@ -53,4 +53,4 @@ The main reference uses the timing take 3 method. A second check uses the natura
 | Deep to bright | 4.810 | 4.465 | 189 | 162 |
 | Bright to deep | 4.564 | 4.297 | 184 | 155 |
 
-The new model reduced mean absolute envelope error in 32 of 32 conversions against each reference. This includes 16 fresh conversions. Against natural target recordings the fresh direction means fell from 4.716 to 4.469 dB and 4.514 to 4.265 dB respectively. The metrics measure acoustic distance only. A gap remains to the matched reference, and listener feedback on the new candidate is pending.
+The new model reduced mean absolute envelope error in 32 of 32 conversions against each reference. This includes 16 fresh conversions. Against natural target recordings the fresh direction means fell from 4.716 to 4.469 dB and 4.514 to 4.265 dB respectively. The metrics measure acoustic distance only. A gap remains to the matched reference, and the listener reported a return of robotic sound. See the [naturalness follow-up](natural.md).

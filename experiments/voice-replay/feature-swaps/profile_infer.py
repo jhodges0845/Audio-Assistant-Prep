@@ -18,7 +18,7 @@ def predict(data, profile, j):
     return a * profile[f"gain{j}"] + profile[f"y{j}"]
 
 
-def convert(y, profile):
+def parameters(y, profile):
     p, t = pw.dio(y, 16000, f0_floor=58, f0_ceil=400, frame_period=10)
     p = pw.stonemask(y, p, t, 16000)
     voiced = p > 0
@@ -63,6 +63,11 @@ def convert(y, profile):
         / 20
     )
     noise[~mask] = 0.999999
+    return f, spec, noise, p, ap
+
+
+def convert(y, profile):
+    f, spec, noise, _, _ = parameters(y, profile)
     out = pw.synthesize(
         f,
         np.ascontiguousarray(spec),
