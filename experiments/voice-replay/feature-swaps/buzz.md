@@ -19,7 +19,7 @@ The original 16 lines per direction are reused. The checker reports envelope err
 
 Deep to bright, mean relative power below 65 Hz rose from −27.50 dB in the source to −19.64 after pitch shifting and −18.50 after EQ. The reference averaged −30.85. Filtering reduced it to −51.84, well below the reference. Take 3 increased periodicity at 400–1500 Hz from 0.84 to 0.86 versus 0.91 in the reference. Envelope error rose from 5.53 to 5.63 dB.
 
-Bright to deep, mean periodicity at 1500–3500 Hz was 0.18 after pitch shifting, 0.20 after EQ and 0.14 in the reference. Take 3 moved it to 0.17. Envelope error moved from 4.96 to 4.93 dB. No common cause is established. Do not change production settings without listening feedback.
+Bright to deep, mean periodicity at 1500–3500 Hz was 0.18 after pitch shifting, 0.20 after EQ and 0.14 in the reference. Take 3 moved it to 0.17. Envelope error moved from 4.96 to 4.93 dB. No common cause is established. The listener preferred the filtered take 2 and requested greater resemblance. See the [spectral correction study](feedback.md).
 
 All 32 baseline envelope errors matched the previous run at saved precision. Both b0460 controls matched their corresponding earlier clips above 0.99999999 normalized correlation.
 
