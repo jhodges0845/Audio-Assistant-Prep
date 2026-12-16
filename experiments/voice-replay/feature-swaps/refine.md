@@ -24,7 +24,7 @@ The first three require only the source and the previously trained numeric profi
 | Bright to deep | 3 | 4.96 | 5.18 |
 | Bright to deep | Reference | 0 | 6.96 |
 
-The envelope and pitch spread measures follow natural.md. Mean spectral distance improved with take 2. Take 3 moved the 10th-to-90th percentile pitch spread closer to the reference in both directions with little additional change to envelope error. On b0460 bright to deep, take 2 had slightly lower envelope error than take 3. No perceptual improvement is assumed. The control and reference matched the earlier clips above 0.99999999 waveform correlation after reel normalization. All 32 baseline envelope scores matched the previous run to saved precision.
+The envelope and pitch spread measures follow natural.md. Mean spectral distance improved with take 2. Take 3 moved the 10th-to-90th percentile pitch spread closer to the reference in both directions with little additional change to envelope error. On b0460 bright to deep, take 2 had slightly lower envelope error than take 3. The listener tentatively preferred take 3 and reported slight buzzing on takes 1–3. See the [buzz comparison](buzz.md). The control and reference matched the earlier clips above 0.99999999 waveform correlation after reel normalization. All 32 baseline envelope scores matched the previous run to saved precision.
 
 ## Replay
 

@@ -9,7 +9,7 @@ from scipy.ndimage import gaussian_filter, gaussian_filter1d
 from profile_infer import parameters
 
 
-def refine(y, profile):
+def refine(y, profile, *, capture=False):
     predicted, target, _, p, _ = parameters(y, profile)
     voiced = p > 0
     grid = np.arange(len(p)) * 0.01
@@ -63,5 +63,5 @@ def refine(y, profile):
         _, times, z = signal.stft(carrier, **opts)
         gain = np.pad(gain, ((0, len(times) - len(grid)), (0, 0)), mode="edge")
         _, eq = signal.istft(z * 10 ** (gain.T / 20), **opts)
-        results.append(eq[: len(y)])
+        results.append((eq[: len(y)], carrier, f0) if capture else eq[: len(y)])
     return results
