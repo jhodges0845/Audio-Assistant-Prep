@@ -1,0 +1,64 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voice comparison • b0460</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f4f7;color:#182e42;font:15px/1.45 system-ui,sans-serif}main{max-width:1160px;margin:auto;padding:25px 22px 48px}h1,h2,p{margin:0}h1{font-size:clamp(25px,4vw,36px);letter-spacing:-1px}h2{font-size:19px;letter-spacing:-.4px}p,small{color:#495f73}small{font-size:13px}.eyebrow{font-size:11px;font-weight:800;letter-spacing:1.7px;color:#006d68;margin-bottom:5px}.flex,header{display:flex;gap:8px;align-items:center;flex-wrap:wrap}header,.split{justify-content:space-between}select{min-height:42px}button,select{font:inherit;color:#17344a;background:white;border:1px solid #c4d0d9;padding:8px 12px;border-radius:8px;cursor:pointer}button.on,button:hover{background:#103c48;color:white;border-color:#103c48}button:focus-visible{outline:3px solid #eaa643}section{background:white;border:1px solid #d8e0e6;border-radius:15px;margin-top:16px;padding:19px}.sub{margin:5px 0 12px}.words{display:flex;flex-wrap:wrap;gap:5px}.words button{font-size:15px;padding:6px 10px}.words .on{background:#00776e}.panel{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px}.feature{background:#e5f3f0;border-radius:10px;padding:14px 16px}.feature b{display:block;color:#005e57;font-size:17px;margin-bottom:3px}.scroll{overflow-x:auto}table{border-collapse:separate;border-spacing:3px;width:100%;font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap}td,th{text-align:center;padding:7px;border-radius:5px}th{font-size:12px;color:#466075}th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:white;z-index:1}td:first-child{font-weight:600;font-size:14px}td button,.play{border:0;background:#e8f2f2;padding:5px 9px;color:#00665f;margin-right:6px}td button.on,.play.on{background:#08796f}td.ref{background:#edf1f4} .legend{display:flex;align-items:center;gap:8px;color:#455e72;font-size:12px}.ramp{height:10px;width:108px;background:linear-gradient(90deg,#1768a2,#f4f6f7,#b64b15);border-radius:10px}.row{display:grid;grid-template-columns:150px minmax(0,1fr);align-items:center;margin-bottom:5px;font-size:13px;font-weight:650}.row canvas{width:100%;height:87px;background:#102a3a;border-radius:5px;display:block}.row label{padding-right:5px}.row em{font-style:normal;font-size:11px;color:#617487;display:block}.track{min-width:740px}.ruler{display:grid;grid-template-columns:repeat(12,1fr);font-size:11px;text-align:center;font-weight:600}.ruler span{padding:4px 0;cursor:pointer}.ruler .hit{color:#00655d;background:#d4eee8;border-radius:4px}.help{font-size:13px;margin-top:8px;color:#51657b}.note{background:#fff4e8;padding:12px 16px;border-radius:10px;color:#703806}details{margin-top:16px}summary{font-weight:650;cursor:pointer}#toolbar{margin:14px 0 0}#status{color:#00665f;font-size:13px}.bar{height:3px;background:#dce4e9;margin-top:10px}.bar div{height:100%;background:#03877e;width:0}.em{color:#00685d;font-weight:700}
+@media(max-width:700px){main{padding:15px 10px}section{padding:13px 10px}.panel{grid-template-columns:1fr}button,select{font-size:14px;padding:8px}.words button{font-size:14px;padding:6px 8px}td,th{padding:5px}.row{grid-template-columns:120px 1fr}td:first-child{font-size:12px}.row label{font-size:12px}.track.zoom{min-width:0}.row canvas{height:80px}}
+</style>
+<main><header><div><div class="eyebrow">AUDIO ASSISTANT  /  B0460</div><h1>Where the voices differ</h1></div><div id="directions" class="flex"></div></header>
+<div class="panel"><div class="feature"><b id="fact"></b><span id="explain"></span></div><div class="note">Start with “excited” and “deliberately.” Compare the same word across takes, then check the whole line. A short word like “grew” can pick up a neighboring consonant.</div></div>
+<section><div class="flex split"><h2>Choose a passage</h2><select id="set" aria-label="Comparison group"><option>Latest five takes</option><option>Earlier experiments</option><option>Reconstruction check</option><option>All versions</option></select></div>
+<p class="sub">Select any word to zoom in. Playback uses the original speed with a short margin around each word.</p><div class="words" id="words"></div>
+<div class="flex" id="toolbar"><button id="all">▷ Play shown takes</button><button id="stop">■ Stop</button><span id="status" role="status">Ready</span></div><div class="bar"><div id="progress"></div></div></section>
+<section><div class="flex split"><h2 id="title"></h2><div class="legend">Less <span class="ramp"></span> More · ±9 dB</div></div>
+<p class="sub">Each cell shows the difference in that band’s share of energy from the natural target. Zero is a match. Tap a play button to hear one take.</p>
+<div class="scroll"><table id="bands"></table></div><div class="help">Gap averages the six absolute differences. It cannot tell you whether a voice sounds natural. Scroll sideways for more bands.</div></section>
+<section><div class="flex split"><h2>Aligned speech</h2><div class="flex" id="modes"></div></div><p class="sub" id="hint"></p>
+<div class="scroll"><div class="track" id="track"></div></div><p class="help">Words use equal space in the full view. Within each word the horizontal axis runs from start to finish. Durations beside each row show the actual time. Boundaries are approximate.</p></section>
+<section><h2>Word-by-word gaps</h2><p class="sub">Darker cells indicate a larger average difference from the natural target in dB. Select a column to listen above.</p><div class="scroll"><table id="gaps"></table></div>
+<details><summary>Reading the comparison</summary><p class="sub">The latest takes are 1 balance correction, 2 restored unvoiced detail, 3 additional pitch-shifted source detail, 4 target parameters mapped onto source timing, and 5 the original target. Native rebuild passes the target through WORLD at its own timing. The earlier versions use the same spoken line.</p><p>Word locations use approximate PocketSphinx alignments for each original reading. Converted speech follows source timing. The benchmark uses its own time map. Power is measured within each selected passage. Spectrograms use a common RMS scale with nonlinear frequency spacing. Word columns stretch the display only. No audio is stretched for playback. All calculations are local.</p></details></section></main>
+<script>
+const D=__PAYLOAD__;
+let dir=0,word=0,mode=0,ctx,src,run=0;
+const $=id=>document.getElementById(id), group=()=>D.data[dir], shown=()=>[[0,1,2,3,4],[6,7,8,9,10,11,0,4],[3,5,4],[6,7,8,9,10,11,0,1,2,3,5,4]][$('set').selectedIndex];
+const name=i=>(i<5?(i+1)+' · ':'')+group()[i].name;
+const wname=i=>i?D.words[i-1]+([6,11].includes(i)?(i===6?' (1)':' (2)'):''):'Full line';
+function signed(n){return (n>0?'+':'')+n.toFixed(1).replace('-0.0','0.0')}
+function delta(i,w){return group()[i].bands[w].map((v,k)=>v-group()[4].bands[w][k])}
+function mean(i,w){return delta(i,w).reduce((a,b)=>a+Math.abs(b),0)/6}
+function tint(n){let q=Math.min(1,Math.abs(n)/9),end=n<0?[23,104,162]:[182,75,21];return 'background:rgb('+end.map(v=>Math.round(246+(v-246)*q)).join(',')+');color:'+(q>.65?'white':'#172f43')}
+function cancel(){run++;if(src){src.onended=null;src.stop();src=null}$('status').textContent='Ready';$('progress').style.width='0';document.querySelectorAll('[data-i]').forEach(b=>b.classList.remove('on'))}
+async function play(list){
+cancel();let id=run;ctx=ctx||new AudioContext();await ctx.resume();
+async function next(){if(id!==run)return;if(!list.length){cancel();return}
+let i=list.shift(),v=group()[i],a=word?Math.max(0,v.bounds[word-1]/100-.055):0,b=word?v.bounds[word]/100+.055:1e4;
+if(!v.buf){let bytes=Uint8Array.from(atob(v.audio),c=>c.charCodeAt(0));v.buf=await ctx.decodeAudioData(bytes.buffer)}
+if(id!==run)return;document.querySelectorAll('[data-i]').forEach(e=>e.classList.toggle('on',+e.dataset.i===i));
+$('status').textContent=name(i)+'  /  '+wname(word);src=ctx.createBufferSource();src.buffer=v.buf;let gain=ctx.createGain(),now=ctx.currentTime,dur=Math.min(v.buf.duration,b)-a;
+gain.gain.setValueAtTime(0,now);gain.gain.linearRampToValueAtTime(.88,now+.007);gain.gain.setValueAtTime(.88,now+dur-.007);gain.gain.linearRampToValueAtTime(0,now+dur);src.connect(gain).connect(ctx.destination);src.onended=()=>{if(id===run){src=null;setTimeout(next,350)}};src.start(now,a,dur);function tick(){if(id!==run)return;let pct=Math.min(1,(ctx.currentTime-now)/dur);$('progress').style.width=pct*100+'%';if(pct<1)requestAnimationFrame(tick)}tick()}
+await next()}
+function choose(w){word=w;render()}
+function btn(i){return '<button class="play" aria-label="Play '+name(i)+'" data-i="'+i+'" onclick="play(['+i+'])">▷</button>'}
+function render(){
+cancel();let G=group(),ids=shown();
+$('directions').innerHTML=['Deep → Bright','Bright → Deep'].map((s,i)=>'<button class="'+(dir===i?'on':'')+'" onclick="dir='+i+';render()">'+s+'</button>').join('');
+$('words').innerHTML=G[0].bands.map((_,i)=>'<button class="'+(i===word?'on':'')+'" onclick="choose('+i+')">'+wname(i)+'</button>').join('');
+$('fact').textContent='Take 1  /  3.2–5.2 kHz';
+$('explain').textContent='First “excited” '+signed(delta(0,6)[4])+' dB. “Deliberately” '+signed(delta(0,10)[4])+' dB. A fixed boost would help one of these words and push the other farther away.';
+$('title').textContent='Frequency balance  /  '+wname(word);
+$('bands').innerHTML='<tr><th>Version</th>'+['0–300 Hz','300–900','0.9–1.8 kHz','1.8–3.2','3.2–5.2','5.2–8','Gap'].map(x=>'<th>'+x+'</th>').join('')+'</tr>'+ids.map(i=>'<tr><td>'+btn(i)+name(i)+'</td>'+delta(i,word).map(v=>'<td style="'+tint(v)+'">'+(i===4?'·':signed(v))+'</td>').join('')+'<td class="ref">'+mean(i,word).toFixed(1)+'</td></tr>').join('');
+$('gaps').innerHTML='<tr><th>Version</th>'+D.words.map((w,j)=>'<th><button style="font-size:12px;padding:4px" onclick="choose('+(j+1)+');$(\'words\').scrollIntoView()">'+wname(j+1)+'</button></th>').join('')+'</tr>'+ids.filter(i=>i!==4).map(i=>'<tr><td>'+name(i)+'</td>'+D.words.map((w,j)=>'<td style="'+tint(1.5*mean(i,j+1))+'">'+mean(i,j+1).toFixed(1)+'</td>').join('')+'</tr>').join('');
+$('modes').innerHTML=['Spectrum','Difference','Pitch'].map((v,i)=>'<button class="'+(mode===i?'on':'')+'" onclick="mode='+i+';render()">'+v+'</button>').join('');
+$('hint').textContent=['Yellow shows stronger energy. Purple shows weaker energy. Frequency rises from 0 to 8 kHz.','Orange shows more energy than the target, blue shows less. Small timing differences can produce large color changes.','Teal shows measured pitch. The dashed gray line is the target. Gaps indicate unvoiced or untracked frames.'][mode];
+$('track').className='track'+(word?' zoom':'');
+$('track').innerHTML=(word?'':'<div class="row"><b>Word</b><div class="ruler">'+D.words.map((w,j)=>'<span onclick="choose('+(j+1)+')">'+w+'</span>').join('')+'</div></div>')+ids.map(i=>'<div class="row"><label>'+btn(i)+name(i)+'<em>'+(word?((G[i].bounds[word]-G[i].bounds[word-1])/100):((atob(G[i].audio).length-44)/32000)).toFixed(2)+' s</em></label><canvas width="1200" height="144" id="plot'+i+'"></canvas></div>').join('');
+ids.forEach(draw)}
+function draw(i){
+let c=$('plot'+i).getContext('2d'),a=group()[i],b=group()[4],start=word?(word-1)*50:0,N=word?50:600,dx=1200/N;
+const colors=['#100f26','#2a2456','#594494','#aa5487','#ed8c60','#f9cf75','#fff7cf'];
+if(mode===2){c.fillStyle='#f1f6f7';c.fillRect(0,0,1200,144);
+for(let [v,col] of [[a,'#00786b'],[b,'#677582']]){c.strokeStyle=col;c.lineWidth=v===b?2:4;c.setLineDash(v===b?[8,5]:[]);c.beginPath();let pen=false;for(let j=0;j<N;j++){let h=v.pitch[start+j];if(!h){pen=false;continue}c[pen?'lineTo':'moveTo'](j*dx,144-(h-40)*.46);pen=true}c.stroke()}}
+else for(let k=0;k<72;k++)for(let j=0;j<N;j++){let n=a.heat[k][j+start],d=n-b.heat[k][j+start];if(mode===1){let q=Math.min(1,Math.abs(d)/18);c.fillStyle='rgb('+(d>0?[240,122,48]:[61,165,237]).map(v=>Math.round(28+(v-28)*q)).join(',')+')'}else c.fillStyle=colors[Math.max(0,Math.min(6,Math.floor((n+62)/9)))];c.fillRect(j*dx,142-k*2,dx,2)}
+c.setLineDash([]);c.fillStyle=mode===2?'#344d61':'white';c.font='bold 17px system-ui';for(let [lab,y] of mode===2?[['300 Hz',24],['150',93]]:[['8k',18],['2k',76],['0',139]]){c.fillStyle='#102736bb';c.fillRect(0,y-16,lab.length*11+6,19);c.fillStyle='white';c.fillText(lab,3,y)}
+if(!word){c.fillStyle='#91a7b466';for(let j=1;j<12;j++)c.fillRect(j*100,0,2,144)}}
+$('set').onchange=render;$('all').onclick=()=>play(shown());$('stop').onclick=cancel;render()
+</script></html>
