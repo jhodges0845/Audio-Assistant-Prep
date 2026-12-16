@@ -30,7 +30,7 @@ The continuous version reduced average large steps on take 4, with a small incre
 3. Continuous mapping plus the high shelf
 4. Target reconstruction on native timing, previously swaps take 5
 
-All four use the matching target recording. None is an independent source-only conversion. Listening results are pending.
+All four use the matching target recording. None is an independent source-only conversion. The listener accepted the clarity changes with occasional word stalls. See the [timing study](timing.md).
 
 ## Reproduction
 
