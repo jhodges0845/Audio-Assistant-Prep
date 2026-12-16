@@ -17,7 +17,7 @@ Fit six offsets separately for each direction from every fifteenth entry in the 
 
 For take 3, detect short rises above 1.8 kHz in the original recording and compare their relative strength with the conversion. Emphasize those frames by up to 6 dB. Estimate and compensate the average power increase using interpolated band offsets. This is approximate and requires the full clip. These events are acoustic proxies for consonant attacks. The pilot omitted the final compensation and overshot the 1.8–3.2 kHz band by 2.07 and 2.39 dB on average. Its measurements are in presence_pilot.csv. To replay that pilot, omit the compensation block from knots initialization through enhanced rescaling.
 
-Band MAE is the mean absolute difference of six whole-clip relative power levels in dB versus the timing reference. Band boundaries are 0, 300, 900, 1800, 3200, 5200 and 8000 Hz. Each delta column is signed relative to the reference. The envelope metric uses the previous frame-wise centered 52-band measure. The evaluation set is reused and informed design choices. All listening judgments on this new comparison are pending.
+Band MAE is the mean absolute difference of six whole-clip relative power levels in dB versus the timing reference. Band boundaries are 0, 300, 900, 1800, 3200, 5200 and 8000 Hz. Each delta column is signed relative to the reference. The envelope metric uses the previous frame-wise centered 52-band measure. The evaluation set is reused and informed design choices. The listener reported possible improvement on 2 and 3 with residual muffling. See the [articulation test](articulation.md).
 
 ## Results
 
