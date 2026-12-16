@@ -20,7 +20,7 @@ Across the same 16 lines in each direction, the profile control reproduced all 3
 | Deep to bright | 4.61 | 4.70 | 5.75 |
 | Bright to deep | 4.47 | 4.51 | 5.30 |
 
-Both alternatives increased spectral distance. Overlap-add trades more target accuracy for preservation of the source waveform. Neither has passed listening review. Do not promote a new default on these scores.
+Both alternatives increased spectral distance. Overlap-add trades more target accuracy for preservation of the source waveform. The listener preferred take 3 but still heard room for improvement. See the [waveform refinement](refine.md). Do not promote a new default on these scores.
 
 ## Reproduce
 
