@@ -2,7 +2,7 @@
 
 ## Listening log, 2026-12-15
 
-The listener rated take 3 good in both directions on b0460. In these four-take ML reels the order was source, learned conversion, WORLD reconstruction of the target, original target. This feedback applies to the two reconstructions only. Both replayed four-take WAV files matched their reviewed SHA-256 hashes. The earlier matched-resonance audition used a different key. Listening judgments on the new replacements are pending.
+The listener rated take 3 good in both directions on b0460. In these four-take ML reels the order was source, learned conversion, WORLD reconstruction of the target, original target. This feedback applies to the two reconstructions only. Both replayed four-take WAV files matched their reviewed SHA-256 hashes. The earlier matched-resonance audition used a different key. The listener found swaps takes 2–4 close but heard cracking and slight muffling. See the [clarity experiment](clarity.md) for the follow-up.
 
 ## Results
 
