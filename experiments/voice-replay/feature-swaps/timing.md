@@ -26,7 +26,13 @@ Count active adjacent 10 ms intervals where the smoothed path advances below 40%
 | Bright to deep | Moderate | 0 | 0 | 38.48 | 1.98 |
 | Bright to deep | Tight | 0 | 0 | 58.38 | 2.74 |
 
-Means across eight development sentences per direction. On b0460 alone, slow/fast totals were 500/20 ms deep to bright and 50/210 ms in reverse. Both limits removed measured extremes. Moderate bounds displaced the alignment less, so audition them first. Listening confirmation is pending. No production settings changed.
+Means across eight development sentences per direction. On b0460 alone, slow/fast totals were 500/20 ms deep to bright and 50/210 ms in reverse. Both limits removed measured extremes. Moderate bounds displaced the alignment less overall. No production settings changed.
+
+## Listening result
+
+The listener accepted takes 2 and 3 on b0460 and heard slightly less delay on “grew” in take 3. The direction was unspecified. This is a word-level listening judgment. The aggregate timing metrics do not measure the onset of that word.
+
+Use take 3 as the listening reference for “grew” and retain take 2 as an accepted comparison. Check the transition from “opponents” into “grew excited” when evaluating source-only predictions. Test fresh sentences before choosing any general timing rule. Neither accepted take demonstrates source-only conversion.
 
 ## Replay
 
