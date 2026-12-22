@@ -44,7 +44,7 @@ WORLD recipes select the provider automatically. Supported input sample rates ar
 
 ## Voice research
 
-Start with the [research notebooks](research/README.md) for experiment summaries, then follow the [replay guide](experiments/voice-replay/README.md) to verify Rounds 17 and 18. The [earlier measurements](docs/voice-research-handoff.md) and [pitch analysis](docs/voice-research-review.md) explain the design of the [reference conversion experiment](experiments/README.md). Experimental scripts run separately from the CLI.
+Start with the [research notebooks](research/README.md) for experiment summaries, then follow the [replay guide](experiments/voice-replay/README.md) to verify Rounds 17 and 18. The [earlier measurements](docs/voice-research-handoff.md) and [pitch analysis](docs/voice-research-review.md) explain the design of the [reference conversion experiment](experiments/README.md). Experimental scripts run separately from the CLI. The [trajectory study](experiments/voice-replay/feature-swaps/trajectory.md) compares a strictly non-neural spectral mapper with the earlier MLP-assisted waveform renderer; neither is an approved production voice converter.
 
 ## Scope and licensing
 
@@ -53,3 +53,4 @@ Copyright (c) 2026 Jason Hodges.
 Audio Assistant source code and project-authored documentation are licensed under the [GNU General Public License, version 3](LICENSE) (GPL-3.0-only). Third-party dependencies and reference data retain their own licenses; see [third-party notices](THIRD_PARTY_NOTICES.md). The license does not grant rights to third-party recordings, voices, trademarks, or separately created stories, artwork, or other production assets.
 
 See [the v0.1 roadmap](docs/roadmap.md), [voice replay instructions](experiments/voice-replay/README.md), and [contribution guide](CONTRIBUTING.md). Report security issues as described in [SECURITY.md](SECURITY.md). Do not commit personal recordings, production assets, datasets, credentials, or private listening keys.
+
