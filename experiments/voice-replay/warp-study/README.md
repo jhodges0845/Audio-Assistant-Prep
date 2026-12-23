@@ -1,0 +1,18 @@
+# Can a reliable source-envelope warp improve the previous waveform?
+**Decision: no promotion.** This study tests an additional frequency-shape correction on top of the previous research waveform baseline; it is not a replacement for the baseline and does not change product defaults.
+
+## Training and reliability
+We used 95 previously aligned training utterances within the historical 480-utterance pool. The direct method does not estimate individual formants. For paired segment centers of at least 50 ms, compare 40-ms Hann-window log-power envelopes, subtracting broad spectral tilt. A source centroid threshold of 1,200 Hz defines two contexts. Fit monotone piecewise-linear maps with endpoints fixed at DC and Nyquist and interior offsets drawn from {-200, 0, +200} Hz at 1 and 3 kHz. Fit each half of alternating training utterances independently by squared shape error with a weak offset penalty.
+
+Initial preflight stopped: the two fits disagreed by 200 Hz at the higher knot in the high-centroid reverse context, above the 100 Hz training threshold. Before decoding evaluation material, a revised protocol specified identity fallback for any unstable context. This was a training-informed revision, not replication. Other gates were unchanged: 30 segments per half, both cross-fit gains at least 2%, all corresponding fitted knots within 100 Hz. Require nonzero reliable contexts covering at least half the training segments in each direction. Coverage was 100% forward and 78.1% reverse; coverage is neither accuracy nor held-out coverage.
+
+## Waveform test
+Take the difference between warped and unwarped smoothed source envelopes. In source-aligned 40-ms frames at 10-ms hops, apply this difference, capped at ±3 dB and scaled by the candidate strength, as a positive magnitude gain on the *previously converted* waveform. Retain phase and exact sample count; normalize overlap-add, leaving skipped frames unchanged. A source envelope estimated before baseline conversion need not describe the residual correction needed afterward.
+
+Freeze training and use 24 fresh validation texts paired in both directions. Compare strengths 0.5 and 1.0 with bypass. No previous training/evaluation IDs or normalized transcripts in the new 24+24 split. Require complete paired target-aligned active-envelope errors; lower is better. Paired bootstrap by text (10,000 draws): upper 95% interval endpoint must be below zero for envelope and not exceed +0.1 dB for HNR gap, +0.002 for periodicity gap or +0.1 dB for frication gap. No newly clipped samples. If valid, select lowest mean envelope error, then lower strength, otherwise bypass.
+
+At half strength, bright-to-deep envelope error fell on 23/24 validation texts: mean delta −0.0533 dB (95% interval −0.0677 to −0.0389). But HNR gap worsened +0.2291 dB and periodicity gap worsened +0.0082. Deep-to-bright envelope delta −0.0097 dB crossed zero and HNR worsened +0.4534 dB. Full strength did not pass either. **Validation locked bypass in both directions.** The 24 fresh held-out texts per direction verify bypass and compare previous, pitch-only and legacy. They do not establish any nonzero held-out effect.
+
+Run `python audit.py` with NumPy to replay the decision from anonymized, paired numeric rows. All reported deltas are candidate minus previous absolute target-feature error, not listener scores. No utterances, models, corpus identifiers or transcripts are included. No perceptual identity or intelligibility result is claimed.
+
+Background: [Erro et al., interpreting parametric voice conversion](https://www.sciencedirect.com/science/article/abs/pii/S0885230814000199). The measurements above concern our particular implementation and research pair only.
