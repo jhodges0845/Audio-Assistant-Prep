@@ -29,3 +29,5 @@ jobs:
       - run: python check_excitation_residual.py
       - run: python check_highband_gate.py
       - run: python check_budget_study.py
+      - run: python -m unittest -v test_pulse test_evidence && python evidence.py
+        working-directory: experiments/voice-replay/pulse-study
