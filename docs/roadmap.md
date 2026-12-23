@@ -21,6 +21,8 @@ Create (record/import in an existing editor) -> Modify (reusable voice profiles)
 - [x] Preserve exact Round 17 and 18 replay; log bidirectional feature swaps and prior listening findings.
 - [x] Compare strictly non-neural spectral trajectory models with the existing MLP-assisted waveform control on fresh, disjoint texts; quantify artifact proxies.
 - [x] Test [residual resonance and harmonic contrast](../experiments/voice-replay/feature-swaps/excitation_residual.md) on disjoint texts. Both directions reduced envelope error; the upper-band/periodicity trade-off remains.
+- [x] Test [voiced and frication-gated upper-band corrections](../experiments/voice-replay/feature-swaps/highband_gate.md) on 24 new paired sentences. Neither direction passed the fixed objective gate; do not promote.
+- [x] Freeze [direction-specific upper-band budgets](../experiments/voice-replay/feature-swaps/budget_gate.md) on validation before a sixth holdout. Reverse reduced voiced upper-energy error 19% inside the sample-mean envelope guard; forward is unchanged.
 - [ ] Close the remaining gap in spectral trajectories and excitation, especially upper-band balance and periodicity; no claim that the measured improvements resolve audible artifacts.
 - [ ] Consolidate blind listening across both conversion directions before selecting any default. Defer emotion and delivery and do not impose runtime constraints yet.
 - [ ] Validate additional authorized speaker pairs and integrate a selected, source-only profile into the Python core before editor integration.

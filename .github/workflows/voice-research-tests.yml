@@ -24,6 +24,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install numpy==2.3.5 scipy==1.17.0 praat-parselmouth==0.4.7
-      - run: python -m unittest -v test_trajectory test_excitation_residual
+      - run: python -m unittest -v test_trajectory test_excitation_residual test_highband_gate test_budget_gate
       - run: python check_trajectory.py
       - run: python check_excitation_residual.py
+      - run: python check_highband_gate.py
+      - run: python check_budget_study.py
