@@ -33,3 +33,20 @@ jobs:
         working-directory: experiments/voice-replay/pulse-study
       - run: python audit.py
         working-directory: experiments/voice-replay/warp-study
+  windows-profile-smoke:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: experiments/voice-replay/feature-swaps
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: >-
+          python -m pip install --only-binary=:all: numpy==2.3.5 scipy==1.17.0 praat-parselmouth==0.4.7
+      - name: Source-only CLI and atomic publication (synthetic fixtures)
+        run: python -m unittest -v test_experimental_adapter.AdapterTests.test_cli_both_directions test_safe_io
