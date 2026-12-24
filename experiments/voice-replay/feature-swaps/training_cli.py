@@ -59,7 +59,13 @@ def rows(y,t,ratio,cutoff):
     active=level>-34
     return frame[active],context[active],(dest-be)[active].clip(-20,20)
 
-def manifest(path, direction, authorized):
+def entry_commitment(id_, text):
+    payload = json.dumps([id_, key(text)], ensure_ascii=False,
+                         separators=(",", ":")).encode()
+    return hashlib.sha256(payload).hexdigest()
+
+
+def read_training(path, direction, authorized):
     if authorized is not True:
         raise ValueError("rights attestation required")
     doc=read_doc(path)
@@ -89,7 +95,7 @@ def manifest(path, direction, authorized):
             v=item[field]
             if type(v) is not str or not v or len(v)>512 or Path(v).is_absolute() or ".." in Path(v).parts:
                 raise ValueError("expected local relative WAV path")
-    pairs=[]; seen=set(); total=0
+    pairs=[]; seen=set(); total=0; pcm_order=[]
     root=Path(path).resolve().parent
     for item in training:
         pair=[]
@@ -101,12 +107,25 @@ def manifest(path, direction, authorized):
             digest=hashlib.sha256(pcm.tobytes()).digest()
             if digest in seen or not pcm.any():
                 raise ValueError("duplicate or silent WAV")
-            seen.add(digest); total+=len(pcm)
+            seen.add(digest); pcm_order.append(digest.hex()); total+=len(pcm)
             if total>MAX_SAMPLES:
                 raise ValueError("training sample budget exceeded")
             pair.append(pcm.astype(float)/32768)
         pairs.append(pair)
-    return doc["provenance"],pairs
+    # Index commitments derive from the same parsed records and decoded PCM used
+    # for fitting. Do not reopen paths to construct the training receipt.
+
+    commitments = dict(
+        training_entries=[entry_commitment(item["id"], item["source_text"]) for item in training],
+        reserved_entries=sorted(entry_commitment(item["id"], item["text"]) for item in reserved),
+        training_pcm_sha256=list(zip(pcm_order[::2], pcm_order[1::2])),
+    )
+    return doc["provenance"], pairs, commitments
+
+
+def manifest(path, direction, authorized):
+    provenance, pairs, _ = read_training(path, direction, authorized)
+    return provenance, pairs
 
 def train(pairs,direction):
     centers=np.median([[pitch_center(y),pitch_center(t)] for y,t in pairs],axis=0)
@@ -128,10 +147,12 @@ def main():
     p.add_argument("out",type=Path)
     p.add_argument("--direction",choices=DIRECTIONS,required=True)
     p.add_argument("--authorized",action="store_true",required=True)
+    p.add_argument("--split-receipt", action="store_true",
+                   help="include private split commitments in stdout JSON")
     a=p.parse_args()
     if a.out.exists():
         raise FileExistsError(a.out)
-    provenance,pairs=manifest(a.manifest,a.direction,a.authorized)
+    provenance,pairs,commitments=read_training(a.manifest,a.direction,a.authorized)
     doc=train(pairs,a.direction)
     check(dict(version=VERSION,direction=a.direction,authorization=True,provenance=provenance,profile=doc),a.direction)
     data=json.dumps(doc,allow_nan=False,separators=(",",":")).encode()
@@ -139,7 +160,13 @@ def main():
         raise ValueError("profile too large")
     with publish(a.out) as out:
         out.write(data)
-    print(json.dumps(dict(training_pairs=len(pairs),profile_sha256=hashlib.sha256(data).hexdigest(),direction=a.direction,authorization="operator attested; not verified")))
+    report = dict(training_pairs=len(pairs), profile_sha256=hashlib.sha256(data).hexdigest(),
+                  direction=a.direction, authorization="operator attested; not verified")
+    if a.split_receipt:
+        report.update(version="paired-split-receipt-v1",
+                      provenance_sha256=hashlib.sha256(provenance.encode()).hexdigest(),
+                      **commitments)
+    print(json.dumps(report))
 
 if __name__=="__main__":
     main()

@@ -56,3 +56,44 @@ to the target is required. Rights, actual transcript accuracy, identity,
 recording independence, and truth/completeness of the reserved list are the
 operator's responsibility: the schema cannot verify them. Do not claim
 generalization or perceived quality from technical fixtures.
+
+For a local training-time split receipt, add `--split-receipt` to
+`training_cli.py` and save its stdout privately **before** evaluating any
+reserved recording. The single JSON record binds the exact output profile
+bytes and direction to the decoded training PCM fingerprints and the
+training/reserved ID–normalized-text pairs. Each entry fingerprint hashes
+the UTF-8 compact JSON array `[id, normalized_text]` without ASCII escaping.
+Training entries preserve manifest order, with corresponding source/target
+PCM digest pairs in the same order; reserved entries are sorted. PCM hashes cover little-endian mono PCM16 sample bytes, not WAV
+headers. The report contains no transcripts, paths, weights or recordings.
+Fingerprints can still reveal matches to known inputs; do not publish them.
+Before opening any reserved audio, independently retain the SHA256 of the
+exact receipt file and the numeric profile. Use the same provenance in the
+authorized import as the training manifest; the receipt commits to it too.
+
+```json
+{
+  "version": "paired-reserved-v1",
+  "direction": "deep-to-bright",
+  "authorization": true,
+  "reserved": [
+    {"id": "test1", "source": "held-source.wav", "target": "held-target.wav", "source_text": "Unseen line.", "target_text": "Unseen line."}
+  ]
+}
+```
+
+```sh
+python evaluation_preflight.py split-receipt.json numeric.json authorized.json reserved.json --receipt-sha256 YOUR_PINNED_SHA256
+```
+
+The preflight checks the pinned receipt bytes, numeric profile bytes,
+authorized envelope semantics and provenance, exact reserved set, local
+bounded PCM, and no exact PCM overlaps (including repeats inside the
+reserved split). It opens reserved recordings only after all metadata,
+profile and split checks pass. The output is an inspection result, not a
+render or quality score. Run evaluation from those same verified snapshots;
+the tool does not prevent later file modification, bind code versions, verify
+semantic duplicates, or isolate source-only inference by itself. An editable
+receipt and its editable hash are not trustworthy timestamps or independent
+proof of consent, speaker identity, transcript accuracy, independence or an
+untouched split. Keep all inputs and both hashes private.
