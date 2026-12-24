@@ -82,7 +82,17 @@ Errors are mean absolute differences in the eight-dimensional log-band cepstral 
 
 The two alternating evaluation halves agreed on the signs; both metrics beat original-source and rotated controls. The frozen criterion required at least 30 evaluation prompts, positive median gains in both halves and positive lower bounds for both metrics against the cached render in both directions. **Static failed in both directions.** Direct feature prediction improves the local temporal metric, but has not demonstrated simultaneous static improvement or established that waveform realization alone is the bottleneck. Do not promote the predictor, relax guards, or infer speaker identity from these results.
 
-Next: verify provenance, rights and independence of a separately authorized matched-text speaker pair, and validate source-only feature improvements against fixed baselines before further waveform work. If independent data are unavailable, explicitly limit conclusions to the existing training pair. Preserve the reserved-data preflight and consolidated blind listening acceptance gate.
+Next: assess pronunciation and acoustic alignment eligibility in future authorized data selections before locking the split; retain the failed independent diagnostic below without tuning its criteria or reusing it to select a new predictor. Preserve the reserved-data preflight and consolidated blind listening acceptance gate.
+
+## Independent coverage check
+
+A private numeric replication used [OpenSLR 83](https://www.openslr.org/83/) (CC BY-SA 4.0; [Demirşahin et al., 2020](https://aclanthology.org/2020.lrec-1.804/)). Of 48 fit and 48 diagnostic prompts from a second speaker pair, only 26 fit prompts in each direction and 24/48 male-to-female and 23/48 female-to-male diagnostic prompts met the original segment criteria. The minimum was 30 diagnostic prompts per direction. **Replication was not established.** All 47 reserved pairs remained unopened.
+
+On eligible prompts only, median context-over-frame static/delta gains in cepstral units were +0.181 [0.087, 0.237] / +0.279 [0.090, 0.559] male-to-female and +0.241 [0.094, 0.374] / +0.439 [0.007, 0.518] female-to-male (95% prompt-bootstrap intervals). These are descriptive, not evidence of representative conversion quality. No waveform was rendered.
+
+Eight fit and nine diagnostic prompts contained words absent from the pronunciation dictionary; none had matched segments. Another eight and nine respectively had dictionary coverage but no matches. Of 32 fit and 30 diagnostic prompts with matches, six fit prompts in each direction and six/seven diagnostic prompts respectively fell below the 12-start minimum. This association does not establish causation.
+
+For **future** selections, run `python experiments/voice-replay/feature-swaps/lexical_coverage.py prompts.tsv vocabulary.txt` locally before locking a split. Supply UTF-8, headerless ID-tab-text rows and one lowercase English word per vocabulary line, derived from the intended aligner's dictionary. Tokenization uses lowercase ASCII letters and apostrophes (other characters split tokens). Totals count occurrences, not unique words. Inputs are capped at 1 MiB / 10,000 prompts and 8 MiB of vocabulary. The tool reports counts only; spelling coverage cannot predict boundary accuracy or replace acoustic eligibility checks. Do not use it to revise a locked split.
 
 ## Done means
 One finished, listenable audio story scene with distinct, consistent voices and a repeatable workflow. Keep original recordings, preserve recipes, and track audio source licenses. Evaluate quality by listening; synthetic DSP tests are not sufficient.
