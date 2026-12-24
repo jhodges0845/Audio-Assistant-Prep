@@ -15,7 +15,7 @@ from trajectory import acoustic, FS, pitch_center, carrier, features
 from trajectory_fit import fit_profile
 
 MAX_PAIRS = 480
-MAX_SAMPLES = 50_000_000
+MAX_SAMPLES = 51_000_000
 
 def key(s):
     if type(s) is not str or len(s) > 1000:

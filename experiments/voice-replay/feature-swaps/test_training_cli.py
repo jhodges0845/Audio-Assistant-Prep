@@ -69,6 +69,19 @@ class TrainingTests(unittest.TestCase):
         self.save()
         (self.root/"target0.wav").write_bytes(b" "*970001)
         with self.assertRaises(ValueError):manifest(self.path,"deep-to-bright",True)
+    def test_sample_budget_boundary(self):
+        from unittest.mock import patch
+        self.save()
+        # Six one-second mono PCM files; scale the cap to cheaply test equality.
+        with patch("training_cli.MAX_SAMPLES", 96000):
+            _, pairs = manifest(self.path, "deep-to-bright", True)
+            self.assertEqual(sum(len(wav) for pair in pairs for wav in pair), 96000)
+        with patch("training_cli.MAX_SAMPLES", 95999):
+            with self.assertRaisesRegex(ValueError, "training sample budget"):
+                manifest(self.path, "deep-to-bright", True)
+        from training_cli import MAX_SAMPLES
+        self.assertEqual(MAX_SAMPLES, 51_000_000)
+
     def test_end_to_end(self):
         for direction in ("deep-to-bright","bright-to-deep"):
             self.doc["direction"]=direction
