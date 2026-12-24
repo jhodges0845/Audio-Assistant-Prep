@@ -28,6 +28,7 @@ class TrainingTests(unittest.TestCase):
     def cmd(self,*args,ok=True):
         result=subprocess.run([sys.executable,*map(str,args)],capture_output=True,text=True)
         self.assertEqual(result.returncode==0,ok,result.stderr)
+        return result.stdout
     def test_alignment(self):
         from scipy.spatial.distance import cdist
         rng=np.random.default_rng(4)
@@ -83,13 +84,70 @@ class TrainingTests(unittest.TestCase):
             direct=self.root/f"{direction}-direct.wav"
             src=self.root/self.doc["training"][0]["source"]
             args=("training_cli.py",self.path,p,"--direction",direction,"--authorized")
-            self.cmd(*args)
+            receipt_raw=self.cmd(*args,"--split-receipt").encode()
+            receipt=json.loads(receipt_raw)
+            import hashlib
+            self.assertEqual(receipt["profile_sha256"],hashlib.sha256(p.read_bytes()).hexdigest())
+            expected_pcm=[[hashlib.sha256(wavfile.read(self.root/item[field])[1]
+                                          .astype("<i2").tobytes()).hexdigest()
+                           for field in ("source","target")] for item in self.doc["training"]]
+            self.assertEqual(receipt["training_pcm_sha256"],expected_pcm)
+            self.assertEqual(receipt["reserved_entries"],[hashlib.sha256(
+                b'["reserved","fixture held"]').hexdigest()])
+            self.assertEqual(len(receipt["training_entries"]),3)
+            self.assertNotIn("fixture held",json.dumps(receipt))
             got=read_doc(p)
             # Float arithmetic can vary across process/thread launch.
             for key,val in expected["arrays"].items():
                 np.testing.assert_allclose(got["arrays"][key],val,rtol=1e-9,atol=1e-10)
             before=p.read_bytes();self.cmd(*args,ok=False);self.assertEqual(p.read_bytes(),before)
             self.cmd("profile_cli.py","import",p,env,"--direction",direction,"--authorized","--provenance","synthetic-fixture")
+            receipt_path=self.root/f"{direction}-receipt.json"
+            receipt_path.write_bytes(receipt_raw)
+            receipt_sha=hashlib.sha256(receipt_raw).hexdigest()
+            ev=self.root/"reserved.json"
+            for side,f in (("source",150),("target",240)):
+                t=np.arange(16000)/16000
+                wavfile.write(self.root/f"rs-{side}.wav",16000,
+                              (8000*np.sin(2*np.pi*f*t)).astype(np.int16))
+            item=dict(id="reserved",source="rs-source.wav",target="rs-target.wav",
+                      source_text="Fixture held!",target_text="fixture held")
+            reserved=dict(version="paired-reserved-v1",direction=direction,authorization=True,
+                          reserved=[item])
+            ev.write_text(json.dumps(reserved))
+            preflight=("evaluation_preflight.py",receipt_path,p,env,ev,
+                       "--receipt-sha256",receipt_sha)
+            report=json.loads(self.cmd(*preflight))
+            self.assertEqual(report["reserved_pairs"],1)
+            self.assertEqual(report["profile_sha256"],receipt["profile_sha256"])
+            if direction=="deep-to-bright":
+                # Invalid receipts fail before input reads; independently pin exact bytes.
+                receipt_path.write_bytes(receipt_raw+b" ")
+                self.cmd(*preflight,ok=False)
+                malformed=dict(receipt,training_pcm_sha256=[])
+                bad=json.dumps(malformed).encode()
+                receipt_path.write_bytes(bad)
+                self.cmd(*preflight[:-1],hashlib.sha256(bad).hexdigest(),ok=False)
+                receipt_path.write_bytes(receipt_raw)
+                before=p.read_bytes()
+                p.write_bytes(before+b" ")
+                self.cmd(*preflight,ok=False)
+                p.write_bytes(before)
+                good_env=env.read_bytes()
+                wrong=json.loads(good_env);wrong["provenance"]="different"
+                env.write_text(json.dumps(wrong))
+                self.cmd(*preflight,ok=False)
+                env.write_bytes(good_env)
+                ev.write_text(json.dumps(dict(reserved,reserved=[])))
+                self.cmd(*preflight,ok=False)
+                for field, bad_value in (("id","other"),("target_text","wrong"),
+                                         ("source","source0.wav"),("source","../outside.wav"),
+                                         ("target","rs-source.wav")):
+                    ev.write_text(json.dumps(dict(reserved,reserved=[dict(item,**{field:bad_value})])))
+                    self.cmd(*preflight,ok=False)
+                ev.write_text(json.dumps(reserved))
+                wavfile.write(self.root/"rs-target.wav",16000,np.zeros(16000,dtype=np.int16))
+                self.cmd(*preflight,ok=False)
             self.cmd("profile_cli.py","render",env,out,"--direction",direction,"--source",src)
             render_model(src,validate(got),direct)
             self.assertEqual(out.read_bytes(),direct.read_bytes())

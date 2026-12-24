@@ -25,9 +25,17 @@ def numeric(value):
         return all(numeric(item) for item in value)
     return type(value) in (float, int)
 
-def read_doc(path):
+def bounded_bytes(path):
     with Path(path).open("rb") as f:
         raw = f.read(8_000_001)
+    if len(raw) > 8_000_000:
+        raise ValueError("profile too large")
+    return raw
+
+def read_doc(path):
+    return decode_doc(bounded_bytes(path))
+
+def decode_doc(raw):
     if len(raw) > 8_000_000:
         raise ValueError("profile too large")
     # Bound nesting before the JSON decoder allocates its object graph.
