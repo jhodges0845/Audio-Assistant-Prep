@@ -15,6 +15,10 @@ permissions:
 jobs:
   trajectory:
     runs-on: ubuntu-latest
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
     defaults:
       run:
         working-directory: experiments/voice-replay/feature-swaps
@@ -23,8 +27,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install numpy==2.3.5 scipy==1.17.0 praat-parselmouth==0.4.7
-      - run: python -m unittest -v test_trajectory test_excitation_residual test_highband_gate test_budget_gate test_authorized_profile test_safe_io test_experimental_adapter test_gate
+      - run: python -m pip install numpy==2.3.5 scipy==1.17.0 praat-parselmouth==0.4.7 scikit-learn==1.8.0
+      - run: python -m unittest -v test_trajectory test_excitation_residual test_highband_gate test_budget_gate test_authorized_profile test_safe_io test_experimental_adapter test_gate test_training_cli
       - run: python check_trajectory.py
       - run: python check_excitation_residual.py
       - run: python check_highband_gate.py
@@ -35,6 +39,10 @@ jobs:
         working-directory: experiments/voice-replay/warp-study
   windows-profile-smoke:
     runs-on: windows-latest
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
     timeout-minutes: 10
     defaults:
       run:
@@ -47,6 +55,6 @@ jobs:
         with:
           python-version: '3.12'
       - run: >-
-          python -m pip install --only-binary=:all: numpy==2.3.5 scipy==1.17.0 praat-parselmouth==0.4.7
+          python -m pip install --only-binary=:all: numpy==2.3.5 scipy==1.17.0 praat-parselmouth==0.4.7 scikit-learn==1.8.0
       - name: Source-only CLI and atomic publication (synthetic fixtures)
-        run: python -m unittest -v test_experimental_adapter.AdapterTests.test_cli_both_directions test_safe_io
+        run: python -m unittest -v test_experimental_adapter.AdapterTests.test_cli_both_directions test_safe_io test_training_cli
