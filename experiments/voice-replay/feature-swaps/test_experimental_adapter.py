@@ -55,12 +55,22 @@ class AdapterTests(unittest.TestCase):
             self.save()
             env=self.root/(direction+".json")
             out=self.root/(direction+".wav")
-            subprocess.run([sys.executable,cli,"import",self.profile,env,"--authorized","--direction",direction,"--provenance","synthetic"],check=True)
+            enroll = [sys.executable, cli, "import", self.profile, env, "--authorized",
+                      "--direction", direction, "--provenance", "synthetic"]
+            subprocess.run(enroll, check=True)
+            imported = env.read_bytes()
+            self.assertNotEqual(subprocess.run(enroll, capture_output=True).returncode, 0)
+            self.assertEqual(env.read_bytes(), imported)
             cmd=[sys.executable,cli,"render",env,out,"--source",src,"--direction"]
             self.assertNotEqual(subprocess.run(cmd+[other],capture_output=True).returncode,0)
             self.assertFalse(out.exists())
             subprocess.run(cmd+[direction],check=True)
-            self.assertTrue(wavfile.read(out)[1].any())
+            rate, y = wavfile.read(out)
+            self.assertEqual((rate, y.shape, y.dtype), (16000, (16000,), np.int16))
+            self.assertTrue(y.any())
+            rendered = out.read_bytes()
+            self.assertNotEqual(subprocess.run(cmd+[direction], capture_output=True).returncode, 0)
+            self.assertEqual(out.read_bytes(), rendered)
             doc=json.loads(env.read_text());doc["authorization"]=False;env.write_text(json.dumps(doc))
             cmd[4]=self.root/"bad.wav"
             self.assertNotEqual(subprocess.run(cmd+[direction],capture_output=True).returncode,0)
