@@ -59,7 +59,30 @@ All 240 ordered alignments were valid. The orders use the same takes, not indepe
 
 On one previously reviewed sentence in two directions, a rejected conversion's HNR gap was only 0.109 dB, smaller than the typical natural-repeat gap. Rejected conversion envelope gaps were 4.70–4.75 dB; target reconstructions judged acceptable had gaps of 2.80–3.07 dB. The reconstruction is not a successful source conversion. These comparisons use corresponding metric definitions but different speakers, text, recordings and alignment grids: they motivate further investigation, not thresholds or population estimates. Natural-repeat variation does not replace same-waveform artifact guards.
 
-No identity model was fitted, no new conversion was tested and no guard changed. Next, investigate coupled spectral shape and excitation dynamics rather than repeating independent filter approaches that failed validation.
+No identity model was fitted, no new conversion was tested and no guard changed.
+
+## Training-only temporal diagnostics (2026-12-24)
+
+These are diagnostic feature studies, not independent held-out conversion evaluations or listening trials. All inputs were previously authorized training recordings. No new speech waveform was rendered or played, no source or target recording, model, or transcript is distributed here, and no runtime setting or artifact guard changed.
+
+- **Coupling proxies:** an initial strict stable-F0/energy mask retained only 1.41–2.63% of candidate windows and 1–3 eligible prompts. A separately specified continuous-conditioning test controlled for F0, energy, phone and position, used within-segment rotation as a negative control, and retained 42 of 47 evaluation prompts in each direction. Only 4 of 24 individual estimators and **0 of 6 group gates** passed. These acoustic proxies do not establish physiological coupling; stop this line rather than relaxing gates or repeating independent filters.
+- **Source-only predictability:** sorted training-only cache prompts were split into alternating fit/evaluation sets (48/47). A fixed ridge predictor used an eight-coefficient, level-excluded log-band cepstral representation (40-ms windows, 10-ms hop) and source-only ±20-ms context. Target alignment was used only to construct fit and evaluation outcomes; no target timing or phone labels were predictor inputs. On matched within-phone 30-ms pairs, improvement over the frame-only predictor was positive for static and signed-delta MAE in both directions. Paired median static/delta gains over the frame-only predictor were +0.245 [+0.178, +0.293] / +0.389 [+0.320, +0.471] forward and +0.133 [+0.088, +0.175] / +0.234 [+0.172, +0.286] reverse (95% prompt-bootstrap intervals; same cepstral units as below). Mean-only and within-segment rotated controls were also beaten. The eligible evaluation counts were 46/47 and 47/47, with 2,285/3,154 and 2,314/3,018 candidate starts retained.
+- **Joint objective:** on 96 different historical training prompts, split 48/48 (33 fit and 34 evaluation prompts eligible in each direction), a predeclared ridge objective jointly penalized static and signed-delta errors. Relative to fixed context-only regression, paired median gains (95% intervals) were +0.019 [−0.019, +0.034] and +0.060 [+0.048, +0.075] forward; +0.010 [−0.009, +0.055] and +0.074 [+0.032, +0.090] reverse, respectively. Delta improved, but both static intervals included zero; the frozen joint gate failed. Stop rather than tune the objective against these results.
+
+### Cached control comparison
+
+The fixed source-context predictor was compared with the original source and the existing historical source-only rendered control. It reused the exact 95-prompt train-only cache, split, masks, source-grid endpoints and counts above; the earlier control scores were reproduced exactly. Each cached control had the same sample count as its source, and both originals in each pair matched their archived training PCM fingerprints. Historical profile training included these texts, so the rendered control had training exposure that the new predictor's fit did not; this is a diagnostic comparison, not a fair generalization contest. Cached control provenance was checked against the original preparation procedure, not independently rerendered.
+
+Errors are mean absolute differences in the eight-dimensional log-band cepstral representation, **not dB**. Positive gains mean lower error for context prediction. Paired per-prompt median gains versus cached control, with 95% percentile bootstrap intervals (4,000 prompt draws, seed 20261224):
+
+| Direction | Static MAE gain | Signed 30-ms delta MAE gain |
+| --- | ---: | ---: |
+| Deep to bright | −0.158 [−0.419, +0.107] | +0.499 [+0.385, +0.564] |
+| Bright to deep | −0.352 [−0.685, +0.018] | +0.420 [+0.252, +0.651] |
+
+The two alternating evaluation halves agreed on the signs; both metrics beat original-source and rotated controls. The frozen criterion required at least 30 evaluation prompts, positive median gains in both halves and positive lower bounds for both metrics against the cached render in both directions. **Static failed in both directions.** Direct feature prediction improves the local temporal metric, but has not demonstrated simultaneous static improvement or established that waveform realization alone is the bottleneck. Do not promote the predictor, relax guards, or infer speaker identity from these results.
+
+Next: verify provenance, rights and independence of a separately authorized matched-text speaker pair, and validate source-only feature improvements against fixed baselines before further waveform work. If independent data are unavailable, explicitly limit conclusions to the existing training pair. Preserve the reserved-data preflight and consolidated blind listening acceptance gate.
 
 ## Done means
 One finished, listenable audio story scene with distinct, consistent voices and a repeatable workflow. Keep original recordings, preserve recipes, and track audio source licenses. Evaluate quality by listening; synthetic DSP tests are not sufficient.
