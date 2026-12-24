@@ -84,6 +84,19 @@ The two alternating evaluation halves agreed on the signs; both metrics beat ori
 
 Next: assess pronunciation and acoustic alignment eligibility in future authorized data selections before locking the split; retain the failed independent diagnostic below without tuning its criteria or reusing it to select a new predictor. Preserve the reserved-data preflight and consolidated blind listening acceptance gate.
 
+### Final historical training diagnostics
+
+Two fixed studies each used a separate group of 144 historical training prompts, split 72/72 for fitting and diagnosis. The table reports paired median improvements over direct context regression in cepstral MAE units (95% prompt-bootstrap intervals). Positive means lower error; temporal error measures signed 30-ms changes.
+
+| Method / direction | Eligible diagnostic prompts | Static improvement | Temporal improvement |
+| --- | ---: | ---: | ---: |
+| Nonlinear residual, deep to bright | 49/72 | +0.076 [−0.002, +0.208] | −0.621 [−0.708, −0.442] |
+| Nonlinear residual, bright to deep | 49/72 | +0.065 [−0.089, +0.168] | −0.494 [−0.593, −0.401] |
+| Trajectory constraint, deep to bright | 49/72 | −0.060 [−0.129, −0.006] | +0.172 [+0.139, +0.201] |
+| Trajectory constraint, bright to deep | 48/72 | −0.019 [−0.060, +0.030] | +0.129 [+0.111, +0.172] |
+
+The nonlinear residual worsened temporal prediction in both directions. The trajectory constraint combined separately predicted static shape and change over the full source sequence without target timing at inference. It improved motion but not static shape. Neither method met the requirement to improve both metrics. Stop feature-regression trials on this historical corpus; do not relax the gates or reuse these diagnostics as fresh evaluation. No reserved recordings were opened, no waveforms were rendered, and no method was promoted.
+
 ## Independent coverage check
 
 A private numeric replication used [OpenSLR 83](https://www.openslr.org/83/) (CC BY-SA 4.0; [Demirşahin et al., 2020](https://aclanthology.org/2020.lrec-1.804/)). Of 48 fit and 48 diagnostic prompts from a second speaker pair, only 26 fit prompts in each direction and 24/48 male-to-female and 23/48 female-to-male diagnostic prompts met the original segment criteria. The minimum was 30 diagnostic prompts per direction. **Replication was not established.** All 47 reserved pairs remained unopened.
