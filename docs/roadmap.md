@@ -107,6 +107,21 @@ Eight fit and nine diagnostic prompts contained words absent from the pronunciat
 
 For **future** selections, run `python experiments/voice-replay/feature-swaps/lexical_coverage.py prompts.tsv vocabulary.txt` locally before locking a split. Supply UTF-8, headerless ID-tab-text rows and one lowercase English word per vocabulary line, derived from the intended aligner's dictionary. Tokenization uses lowercase ASCII letters and apostrophes (other characters split tokens). Totals count occurrences, not unique words. Inputs are capped at 1 MiB / 10,000 prompts and 8 MiB of vocabulary. The tool reports counts only; spelling coverage cannot predict boundary accuracy or replace acoustic eligibility checks. Do not use it to revise a locked split.
 
+## Independent listener-naturalness calibration
+
+No single acoustic measure reliably ranked listener-rated naturalness in both conversion directions. A frozen protocol tested 1,240 existing [VCC2020 Task 1 conversions](https://doi.org/10.5281/zenodo.4433173): 31 systems, four speaker pairs per direction and five prompts. English and Japanese listener cohorts contributed 6,686 and 7,378 valid quality ratings respectively. The [versioned release](https://github.com/nii-yamagishilab/VCC2020-listeningtest/blob/v1.0.1/README) identifies the audio licenses (ODbL 1.0 / DbCL 1.0) and ratings license (CC BY 4.0); see the [challenge report](https://www.isca-archive.org/vccbc_2020/yi20_vccbc.pdf).
+
+Each score was the negative absolute difference from the corresponding natural target speaker's median statistic, not a time-aligned comparison: the reference sentences differed. Within each speaker pair and prompt, tied-rank Spearman correlation compared the 31 systems' scores and mean quality ratings; the table averages the strata. Intervals are 95% system-cluster bootstrap intervals (4,000 joint draws, seed 20261224).
+
+| Direction / cohort | Median voiced HNR | Harmonic periodicity (1.5–3.5 kHz) | Centered 30-ms spectral movement |
+| --- | ---: | ---: | ---: |
+| Male to female / English | −0.211 [−0.357, −0.042] | −0.211 [−0.419, +0.027] | +0.078 [−0.185, +0.336] |
+| Male to female / Japanese | −0.206 [−0.353, −0.036] | −0.195 [−0.410, +0.057] | +0.010 [−0.237, +0.261] |
+| Female to male / English | +0.104 [−0.143, +0.340] | +0.221 [+0.0003, +0.405] | −0.051 [−0.243, +0.151] |
+| Female to male / Japanese | +0.126 [−0.110, +0.361] | +0.264 [+0.059, +0.430] | −0.124 [−0.287, +0.057] |
+
+Only the negative forward HNR associations and positive reverse periodicity associations excluded zero in both cohorts. Leave-one-pair-out means largely retained their signs; Japanese forward spectral movement remained near zero. These are descriptive associations over five texts and four pairs per direction, not estimates for new speakers or texts; intervals are not adjusted for multiple comparisons. Speaker identity and aligned similarity were not tested. Keep existing artifact guards and separate blind listening acceptance; do not change thresholds, select new metrics against these ratings, or promote a conversion from this result. No waveform was generated, no model trained and no reference data redistributed.
+
 ## Done means
 One finished, listenable audio story scene with distinct, consistent voices and a repeatable workflow. Keep original recordings, preserve recipes, and track audio source licenses. Evaluate quality by listening; synthetic DSP tests are not sufficient.
 
