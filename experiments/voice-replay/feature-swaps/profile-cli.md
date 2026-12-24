@@ -21,7 +21,8 @@ Create a local JSON manifest (example schema below; filenames are placeholders,
 not included assets). Include 2–480 authorized *training* pairs with matching
 transcripts and unique IDs/texts. Use relative paths under the manifest
 directory, mono 16 kHz PCM16, 40 ms–30 s per WAV. Total training samples across
-all files are bounded at 50 million. List at least one reserved ID/text before
+all files are bounded at 51 million (the original expanded 480-pair research recipe
+requires 50,282,721 samples). List at least one reserved ID/text before
 fitting; reserved recordings are never opened. Duplicate normalized training
 or reserved text/IDs and duplicate training PCM content are rejected.
 
