@@ -373,6 +373,99 @@ class AdapterTests(unittest.TestCase):
                         print(f"synthetic-pause ratio={ratio} seed={seed} {renderer.__name__}: "
                               f"peak={m['peak_pcm16']} rms={m['rms_pcm16']:.4f} PCM16 units")
 
+    def test_synthetic_pause_localize_renderer_stages(self):
+        from pause_diagnostic import measure_declared_pause as measure
+
+        # Fresh held-back nonspeech fixtures, independent of the pause probe.
+        # Observe the real callbacks without substituting any DSP output.
+        traj = adapter.trajectory
+        real_call, real_filter = traj.call, traj.signal.sosfiltfilt
+        real_carrier, real_convert = traj.carrier, traj.convert
+        a, b = 5600, 10400
+        t = np.arange(16000)/16000
+        interior = slice(a+320, b-320)
+
+        def float_stats(x):
+            self.assertEqual(x.shape, t.shape)
+            self.assertTrue(np.isfinite(x).all())
+            w = x[interior]
+            return np.max(np.abs(w)), np.sqrt(np.mean(w*w))
+
+        self.arrays["kernel_bias"] = np.linspace(-6, 6, 52).tolist()
+        for ratio, seed in ((1.2, 58121), (1.2, 58129), (.8, 58147), (.8, 58153)):
+            rng = np.random.default_rng(seed)
+            f = rng.uniform(130, 165) if ratio > 1 else rng.uniform(200, 235)
+            burst = (6200*np.sin(2*np.pi*f*t) + 1900*np.sin(2*np.pi*5*f*t)
+                     + rng.uniform(-450, 450, len(t)))
+            source = np.rint(burst).astype("<i2")
+            source[a:b] = 0
+            raw = source.tobytes()
+            self.arrays.update(ratio=ratio, cutoff=85 if ratio > 1 else 44)
+            profile = json.dumps(dict(schema="trajectory-kernel-v1", arrays=self.arrays)).encode()
+            for renderer in (adapter.render_source_pcm, adapter.render_pitch_control_pcm):
+                with self.subTest(ratio=ratio, seed=seed, renderer=renderer.__name__):
+                    seen = {}
+
+                    def capture_call(*args, **kwargs):
+                        result = real_call(*args, **kwargs)
+                        if args[1] == "Get resynthesis (overlap-add)":
+                            self.assertNotIn("psola", seen)
+                            self.assertEqual(result.sampling_frequency, 16000)
+                            seen["psola"] = result.values[0].copy()
+                        return result
+
+                    def capture_filter(sos, x, *args, **kwargs):
+                        self.assertNotIn("highpass", seen)
+                        np.testing.assert_array_equal(x, seen["psola"])
+                        result = real_filter(sos, x, *args, **kwargs)
+                        seen["highpass"] = result.copy()
+                        return result
+
+                    def capture_carrier(x, *args, **kwargs):
+                        self.assertNotIn("source", seen)
+                        seen["source"] = x.copy()
+                        result = real_carrier(x, *args, **kwargs)
+                        np.testing.assert_array_equal(result, seen["highpass"])
+                        return result
+
+                    def capture_convert(x, *args, **kwargs):
+                        result = real_convert(x, *args, **kwargs)
+                        np.testing.assert_array_equal(result["pitch"], seen["highpass"])
+                        seen["kernel"] = result["kernel"].copy()
+                        return result
+
+                    with patch.object(traj, "call", side_effect=capture_call), \
+                         patch.object(traj.signal, "sosfiltfilt", side_effect=capture_filter), \
+                         patch.object(traj, "carrier", side_effect=capture_carrier), \
+                         patch.object(traj, "convert", side_effect=capture_convert), \
+                         patch.object(traj.signal, "resample_poly", wraps=traj.signal.resample_poly) as resample:
+                        out = renderer(raw, profile)
+                    resample.assert_not_called()
+                    # Exact output equivalence to the uninstrumented callback.
+                    self.assertEqual(out, renderer(raw, profile))
+                    self.assertEqual(raw, source.tobytes())
+                    np.testing.assert_array_equal(seen["source"], source.astype(float)/32768)
+                    final_float = seen.get("kernel", seen["highpass"])
+                    gain = 30000/np.max(np.abs(final_float))
+                    scaled = 30000*final_float/np.max(np.abs(final_float))
+                    seen["scaled"] = scaled
+                    expected = np.rint(scaled).astype("<i2").tobytes()
+                    self.assertEqual(out, expected)
+                    self.assertLessEqual(np.max(np.abs(np.frombuffer(out,dtype="<i2")-scaled)), .5)
+                    self.assertEqual(float_stats(seen["source"]), (0.0, 0.0))
+                    self.assertEqual("kernel" in seen, renderer is adapter.render_source_pcm)
+                    m = measure(raw, out, a, b)
+                    reports = []
+                    for name, samples in seen.items():
+                        peak, rms = float_stats(samples)
+                        # Raw floating-point stages are expressed in input
+                        # PCM units; 'scaled' is already in output PCM units.
+                        factor = 1 if name == "scaled" else 32768
+                        reports.append(f"{name}={peak*factor:.9g}/{rms*factor:.9g}")
+                    print(f"pause-stages seed={seed} ratio={ratio} {renderer.__name__} "
+                          + " ".join(reports) + f" gain={gain/32768:.9g}"
+                          + f" quantized={m['peak_pcm16']}/{m['rms_pcm16']:.9g}")
+
     def test_cli_both_directions(self):
         import subprocess, sys
         cli = str(Path(__file__).with_name("profile_cli.py"))
