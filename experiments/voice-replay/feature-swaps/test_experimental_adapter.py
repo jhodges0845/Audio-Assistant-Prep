@@ -297,6 +297,82 @@ class AdapterTests(unittest.TestCase):
             with patch.object(adapter.trajectory, 'carrier', return_value=invalid), self.assertRaises(ValueError):
                 adapter.render_pitch_control_pcm(raw, profile)
 
+    def test_declared_pause_controls_and_bounds(self):
+        from pause_diagnostic import measure_declared_pause as measure
+
+        start, stop = 1000, 2000
+        source = np.full(3000, 1000, dtype="<i2")
+        source[start:stop] = 0
+        raw = source.tobytes()
+        def report(render, a=start, b=stop):
+            return measure(raw, render.tobytes(), a, b)
+        clean = {"samples": 360, "peak_pcm16": 0, "rms_pcm16": 0.0}
+        self.assertEqual(report(source), clean)
+        render = source.copy()
+        # Both discarded guard boundaries lie strictly outside the measurement.
+        render[start+319], render[stop-320] = -32768, 32767
+        self.assertEqual(report(render), clean)
+        render[start+320:stop-320] = np.tile([120, -120], 180)
+        self.assertEqual(report(render), dict(clean, peak_pcm16=120, rms_pcm16=120.0))
+        render[start+320:stop-320] = 0
+        render[stop-321] = -32768
+        click = report(render)
+        self.assertEqual(click["peak_pcm16"], 32768)
+        self.assertAlmostEqual(click["rms_pcm16"], 32768/np.sqrt(360))
+        np.testing.assert_array_equal(render[:start], source[:start])
+        np.testing.assert_array_equal(render[stop:], source[stop:])
+        self.assertEqual(raw, source.tobytes())
+
+        tiny = np.ones(1281, dtype="<i2")
+        tiny[320:961] = 0
+        self.assertEqual(measure(tiny.tobytes(), tiny.tobytes(), 320, 961)["samples"], 1)
+        for a, b in [(0, stop), (start, len(source)), (start, start+640),
+                     (start, start-1), (True, stop), (start, 2000.0)]:
+            with self.subTest(bounds=(a,b)), self.assertRaises(ValueError):
+                measure(raw, raw, a, b)
+        for bad in [bytearray(raw), memoryview(raw), raw[:-1], b"", bytes(960002)]:
+            with self.assertRaises(ValueError): measure(bad, raw, start, stop)
+            with self.assertRaises(ValueError): measure(raw, bad, start, stop)
+        for invalid_slice, value in [(slice(start+1, start+2), 1),
+                                     (slice(start-320, start), 0), (slice(stop, stop+320), 0)]:
+            bad = source.copy()
+            bad[invalid_slice] = value
+            with self.assertRaises(ValueError):
+                measure(bad.tobytes(), raw, start, stop)
+
+    def test_real_callbacks_measure_declared_synthetic_pause(self):
+        from pause_diagnostic import measure_declared_pause as measure
+
+        # Fixed, held-back test seeds, never fit/tuned: non-speech pulse-like
+        # bursts plus noise. No recordings, speaker labels or perceptual claims.
+        t = np.arange(16000)/16000
+        self.arrays["kernel_bias"] = np.linspace(-6, 6, 52).tolist()
+        a, b = 6000, 10000
+        for ratio, seeds in ((1.2, (46301, 46309)), (.8, (46327, 46337))):
+            self.arrays.update(ratio=ratio, cutoff=85 if ratio > 1 else 44)
+            profile = json.dumps(dict(schema="trajectory-kernel-v1", arrays=self.arrays)).encode()
+            for seed in seeds:
+                rng = np.random.default_rng(seed)
+                f = rng.uniform(130, 165) if ratio > 1 else rng.uniform(200, 235)
+                burst = (7200*np.sin(2*np.pi*f*t)
+                         + 1800*np.sin(2*np.pi*7*f*t) + rng.uniform(-500, 500, len(t)))
+                src = np.rint(burst).astype("<i2")
+                src[a:b] = 0
+                raw = src.tobytes()
+                for renderer in (adapter.render_source_pcm, adapter.render_pitch_control_pcm):
+                    with self.subTest(ratio=ratio, seed=seed, renderer=renderer.__name__):
+                        out = renderer(raw, profile)
+                        m = measure(raw, out, a, b)
+                        signal = np.frombuffer(out, dtype="<i2")
+                        self.assertTrue(signal[:a].any() and signal[b:].any())
+                        x = signal[a+320:b-320].tolist()
+                        self.assertEqual(m["samples"], len(x))
+                        self.assertEqual(m["peak_pcm16"], max(abs(v) for v in x))
+                        self.assertAlmostEqual(m["rms_pcm16"], (sum(v*v for v in x)/len(x))**.5)
+                        self.assertEqual(raw, src.tobytes())
+                        print(f"synthetic-pause ratio={ratio} seed={seed} {renderer.__name__}: "
+                              f"peak={m['peak_pcm16']} rms={m['rms_pcm16']:.4f} PCM16 units")
+
     def test_cli_both_directions(self):
         import subprocess, sys
         cli = str(Path(__file__).with_name("profile_cli.py"))
