@@ -466,6 +466,101 @@ class AdapterTests(unittest.TestCase):
                           + " ".join(reports) + f" gain={gain/32768:.9g}"
                           + f" quantized={m['peak_pcm16']}/{m['rms_pcm16']:.9g}")
 
+    def test_controlled_pause_offset_and_explicit_taper(self):
+        from pause_diagnostic import measure_declared_pause as measure
+
+        # Deliberate test-only attenuation: exact declared digital silence,
+        # not an automatic detector or a production renderer. Keep 20-ms
+        # guards unchanged; taper a further 20 ms into the guarded interior.
+        def taper(raw, out, a, b):
+            measure(raw, out, a, b)
+            if b-a <= 1280:
+                raise ValueError("pause too short for guarded tapers")
+            y = np.frombuffer(out, dtype="<i2").astype(np.int64)
+            start, stop = a+320, b-320
+            w = np.ones(y.size)
+            edge = .5*(1+np.cos(np.linspace(0, np.pi, 320)))
+            w[start:start+320] = edge
+            w[start+320:stop-320] = 0
+            w[stop-320:stop] = edge[::-1]
+            changed = np.rint(y*w).astype("<i2")
+            np.testing.assert_array_equal(changed[:start], y[:start])
+            np.testing.assert_array_equal(changed[stop:], y[stop:])
+            self.assertFalse(changed[start+320:stop-320].any())
+            self.assertTrue(np.all(np.abs(changed.astype(np.int64)) <= np.abs(y)))
+            # The first difference contains the original attenuated first
+            # difference, a bounded window slope term, and rounding <=1 LSB.
+            d = np.diff(changed.astype(np.int64)).astype(float)
+            residual = d - w[1:]*np.diff(y)
+            self.assertTrue(np.all(np.abs(residual) <=
+                                   np.abs(np.diff(w)*y[:-1])+1+1e-9))
+            self.assertEqual(d[start-1], y[start]-y[start-1])
+            self.assertEqual(d[stop-1], y[stop]-y[stop-1])
+            return changed.tobytes()
+
+        traj = adapter.trajectory
+        real_call = traj.call
+        a, b = 5600, 10400
+        t = np.arange(16000)/16000
+        active = np.ones(t.size, dtype=bool)
+        active[a:b] = False
+        self.arrays["kernel_bias"] = np.linspace(-6, 6, 52).tolist()
+        for ratio, seed in ((1.2, 60101), (1.2, 60119), (.8, 60137), (.8, 60161)):
+            rng = np.random.default_rng(seed)
+            f = rng.uniform(130, 165) if ratio > 1 else rng.uniform(200, 235)
+            burst = np.rint(6200*np.sin(2*np.pi*f*t)+1900*np.sin(2*np.pi*5*f*t)
+                            + rng.uniform(-450, 450, len(t))).astype(np.int64)
+            burst[a:b] = 0
+            # Construct the exact zero-mean control, then change active
+            # samples only by a known signed DC offset; keep the pause zero.
+            quotient, remainder = divmod(int(burst.sum()), int(active.sum()))
+            burst[active] -= quotient
+            burst[np.flatnonzero(active)[:remainder]] -= 1
+            self.assertEqual(burst.sum(), 0)
+            self.arrays.update(ratio=ratio, cutoff=85 if ratio > 1 else 44)
+            profile = json.dumps(dict(schema="trajectory-kernel-v1", arrays=self.arrays)).encode()
+            for offset in (-256, 0, 256):
+                source = burst.copy()
+                source[active] += offset
+                self.assertEqual(source.sum(), offset*active.sum())
+                self.assertLess(np.abs(source).max(), 32768)
+                raw = source.astype("<i2").tobytes()
+                for renderer in (adapter.render_source_pcm, adapter.render_pitch_control_pcm):
+                    with self.subTest(ratio=ratio, seed=seed, offset=offset, renderer=renderer.__name__):
+                        seen = []
+                        def capture_call(*args, **kwargs):
+                            result = real_call(*args, **kwargs)
+                            if args[1] == "Get resynthesis (overlap-add)":
+                                self.assertEqual(result.sampling_frequency, 16000)
+                                self.assertEqual(result.values.shape, (1, len(t)))
+                                seen.append(result.values[0,a+320:b-320].copy()*32768)
+                            return result
+                        with patch.object(traj, "call", side_effect=capture_call):
+                            out = renderer(raw, profile)
+                        self.assertEqual(len(seen), 1)
+                        self.assertTrue(np.isfinite(seen[0]).all())
+                        y = seen[0]
+                        mean, spread = np.mean(y), np.ptp(y)
+                        changed = taper(raw, out, a, b)
+                        before, after = measure(raw,out,a,b), measure(raw,changed,a,b)
+                        self.assertLessEqual(after["peak_pcm16"],before["peak_pcm16"])
+                        self.assertLessEqual(after["rms_pcm16"],before["rms_pcm16"])
+                        self.assertEqual(raw,source.astype("<i2").tobytes())
+                        print(f"pause-offset ratio={ratio} seed={seed} offset={offset} "
+                              f"{renderer.__name__} srcmean={source.mean():.9g} "
+                              f"psola_mean={mean:.9g} psola_range={spread:.9g} "
+                              f"before={before['peak_pcm16']}/{before['rms_pcm16']:.6g} "
+                              f"after={after['peak_pcm16']}/{after['rms_pcm16']:.6g}")
+            quiet = burst.copy()
+            quiet[a:b] = 1
+            with self.assertRaises(ValueError):
+                taper(quiet.astype("<i2").tobytes(),raw,a,b)
+            # Short declared internal pause is not enough for this taper.
+            short = burst.copy()
+            short[b-3600:b] = 1
+            with self.assertRaises(ValueError):
+                taper(short.astype("<i2").tobytes(),raw,a,b-3600)
+
     def test_cli_both_directions(self):
         import subprocess, sys
         cli = str(Path(__file__).with_name("profile_cli.py"))
